@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.1"
+  }
   public: {
     Tables: {
       generation_log: {
@@ -16,6 +21,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           github_username: string
@@ -44,6 +50,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount: number
           created_at?: string
@@ -78,7 +85,7 @@ export type Database = {
           avatar_url: string | null
           bio: string | null
           created_at: string
-          featured_repos: Json
+          featured_repos: NonNullable<Json>
           followers: number | null
           following: number | null
           github_username: string
@@ -94,12 +101,13 @@ export type Database = {
           updated_at: string
           view_count: number
         }
+        ComputedFields: never
         Insert: {
           ai_summary?: string | null
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
-          featured_repos?: Json
+          featured_repos?: NonNullable<Json>
           followers?: number | null
           following?: number | null
           github_username: string
@@ -120,7 +128,7 @@ export type Database = {
           avatar_url?: string | null
           bio?: string | null
           created_at?: string
-          featured_repos?: Json
+          featured_repos?: NonNullable<Json>
           followers?: number | null
           following?: number | null
           github_username?: string
@@ -148,6 +156,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           billing_period?: string | null
           created_at?: string
@@ -323,4 +332,3 @@ export const Constants = {
     },
   },
 } as const
-
