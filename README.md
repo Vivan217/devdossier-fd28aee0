@@ -11,7 +11,7 @@ DevDossier automatically analyzes a developer's GitHub profile, repositories, an
 - **Automated Profile Analysis:** Fetch public repos, activity logs, and tech stack metrics seamlessly.
 - **AI Portfolio Generation:** Turn raw code metrics into readable, impactful summaries and dossier insights.
 - **Freemium & Pro Tiers:** Integrated quota management and seamless upgrade flows.
-- **Secure Payments:** Instant checkout integration with Razorpay for global/domestic Pro upgrades.
+- **Pro Upgrades:** Monthly and annual plans (payment provider TBD).
 - **Built for Speed & SEO:** High-performance web architecture optimized for fast indexing and discoverability.
 
 ---
@@ -21,7 +21,7 @@ DevDossier automatically analyzes a developer's GitHub profile, repositories, an
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS (Built on Lovable)
 - **Backend & Database:** Supabase (Auth, Postgres DB, Storage, Edge Functions)
 - **Runtime Environment:** Deno (Supabase Edge Runtime)
-- **Payment Gateway:** Razorpay SDK
+- **Payments:** Pro upgrades (payment provider TBD)
 - **Deployment:** Lovable Platform / Vercel
 
 ---

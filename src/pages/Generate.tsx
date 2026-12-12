@@ -37,7 +37,7 @@ const Generate = () => {
   const run = async (name: string) => {
     const clean = name.trim().replace(/^@/, "");
     if (!clean) return;
-    // Out of free quota → open Razorpay upgrade flow BEFORE calling generate-profile
+    // Out of free quota → open the upgrade dialog BEFORE calling generate-profile
     if (quota && quota.plan === "free" && quota.remaining <= 0) {
       setPendingUsername(clean);
       setUpgradeOpen(true);
@@ -71,30 +71,16 @@ const Generate = () => {
     }
   };
 
-  // After a successful Razorpay payment the plan is Pro — resume the pending generation
-  const handleUpgraded = async () => {
-    await refreshQuota();
+  // Resume only after the account's confirmed plan becomes Pro.
+  useEffect(() => {
+    if (!isPro || !pendingUsername || loading) return;
     const resume = pendingUsername;
     setPendingUsername(null);
-    if (resume) {
-      setLoading(true);
-      setProfile(null);
-      try {
-        const p = await generateProfile(resume);
-        setProfile(p);
-        setTheme(((p as unknown as { theme?: ProfileTheme }).theme) ?? "default");
-        setFeatured(getFeaturedRepos(p));
-        setParams({ u: resume }, { replace: true });
-        toast.success("Profile generated", { description: `@${resume} is ready to share.` });
-      } catch (e: unknown) {
-        const msg = e instanceof Error ? e.message : "Failed to generate profile";
-        toast.error("Could not generate", { description: msg });
-      } finally {
-        setLoading(false);
-        refreshQuota();
-      }
-    }
-  };
+    setUpgradeOpen(false);
+    void run(resume);
+    // run uses the current confirmed quota and handles generation failures.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPro, pendingUsername, loading]);
 
   const handleThemeChange = async (t: ProfileTheme) => {
     if (!profile) return;
@@ -285,8 +271,6 @@ const Generate = () => {
       <UpgradeDialog
         open={upgradeOpen}
         onOpenChange={setUpgradeOpen}
-        redirectOnSuccess={false}
-        onUpgraded={handleUpgraded}
       />
     </div>
   );
