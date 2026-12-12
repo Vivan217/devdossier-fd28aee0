@@ -20,6 +20,7 @@ vi.mock("@/components/ui/sonner", () => ({ toast: { info: mocks.info, success: v
 vi.mock("@/services/devdossier", async (original) => ({
   ...await original<typeof import("@/services/devdossier")>(),
   generateProfile: mocks.generate,
+  getQuotaStatus: vi.fn(async () => mocks.auth.quota),
 }));
 vi.mock("@/components/devdossier/Navbar", () => ({ Navbar: () => null }));
 vi.mock("@/components/devdossier/Footer", () => ({ Footer: () => null }));

@@ -8,6 +8,7 @@ export interface QuotaStatus {
   used_today: number;
   daily_limit: number; // -1 means unlimited
   remaining: number; // Infinity for pro
+  resets_at?: string | null;
 }
 
 export interface TopRepo {
@@ -102,7 +103,13 @@ export async function getQuotaStatus(userId: string): Promise<QuotaStatus | null
     used_today: used,
     daily_limit: limit,
     remaining: limit < 0 ? Infinity : Math.max(0, limit - used),
+    resets_at: row.resets_at,
   };
+}
+
+export async function profileHidesBranding(username: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc("profile_hides_branding", { p_username: username });
+  return !error && data === true;
 }
 
 export type ProfileTheme = "default" | "aurora" | "terminal" | "minimal";

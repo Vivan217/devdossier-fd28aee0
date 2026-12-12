@@ -18,8 +18,10 @@ import {
   getFeaturedRepos,
   type FeaturedRepo,
   QuotaExceededError,
+  getQuotaStatus,
 } from "@/services/devdossier";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQuotaClock } from "@/hooks/useQuotaClock";
 
 const Generate = () => {
   const { user, loading: authLoading, quota, isPro, refreshQuota } = useAuth();
@@ -33,22 +35,26 @@ const Generate = () => {
   const [featured, setFeatured] = useState<FeaturedRepo[]>([]);
   const [pendingUsername, setPendingUsername] = useState<string | null>(null);
   const autoRanRef = useRef(false);
+  useQuotaClock(refreshQuota, quota?.resets_at);
 
   const run = async (name: string) => {
     const clean = name.trim().replace(/^@/, "");
     if (!clean) return;
-    // Out of free quota → open the upgrade dialog BEFORE calling generate-profile
-    if (quota && quota.plan === "free" && quota.remaining <= 0) {
+    if (!user || loading) return;
+    setLoading(true);
+    try {
+    // Recheck the server before blocking on a previously cached count.
+    const currentQuota = await getQuotaStatus(user.id);
+    if (currentQuota && currentQuota.plan === "free" && currentQuota.remaining <= 0) {
       setPendingUsername(clean);
       setUpgradeOpen(true);
       toast.error("Daily limit reached", {
-        description: "Free plan allows 3 dossiers per day. Upgrade to Pro to continue.",
+        description: "Free plan allows 3 dossiers in any 24 hours. Upgrade to Pro to continue.",
       });
+      void refreshQuota();
       return;
     }
-    setLoading(true);
     setProfile(null);
-    try {
       const p = await generateProfile(clean);
       setProfile(p);
       setTheme(((p as unknown as { theme?: ProfileTheme }).theme) ?? "default");
@@ -175,7 +181,7 @@ const Generate = () => {
                   <Sparkles className="h-3.5 w-3.5 text-primary" />
                   <span className="font-semibold">Free plan</span>
                   <span className="text-muted-foreground">
-                    — {remaining} of {quota.daily_limit} left today
+                    — {remaining} of {quota.daily_limit} left in 24 hours
                   </span>
                 </>
               )}
@@ -211,7 +217,7 @@ const Generate = () => {
               <Button
                 type="submit"
                 size="lg"
-                disabled={loading || !username.trim() || (!isPro && remaining <= 0)}
+                disabled={loading || !username.trim() || !quota}
                 className="bg-gradient-primary hover:opacity-90 text-primary-foreground font-semibold shadow-glow"
               >
                 {loading ? (

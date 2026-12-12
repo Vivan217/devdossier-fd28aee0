@@ -67,30 +67,28 @@ serve(async (req) => {
     );
 
     // ---- Quota check ---- (must use user-scoped client; RPC checks auth.uid())
-    const { data: canGen, error: canGenErr } = await supabaseAuth.rpc("can_generate", {
+    const { data: quotaRows, error: quotaErr } = await supabaseAuth.rpc("get_quota_status", {
       p_user_id: userId,
     });
-    if (canGenErr) {
-      console.error("can_generate error:", canGenErr);
+    const quotaRow = Array.isArray(quotaRows) ? quotaRows[0] : quotaRows;
+    if (quotaErr || !quotaRow) {
+      console.error("get_quota_status error:", quotaErr);
       return new Response(
         JSON.stringify({ error: "Failed to check quota" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
-    if (!canGen) {
+    if (quotaRow.daily_limit >= 0 && quotaRow.used_today >= quotaRow.daily_limit) {
       return new Response(
         JSON.stringify({
-          error: "Daily limit reached. Free plan allows 3 dossiers per day. Upgrade to Pro for unlimited.",
+          error: "Daily limit reached. Free plan allows 3 dossiers in any 24 hours. Upgrade to Pro for unlimited.",
+          resets_at: quotaRow.resets_at,
         }),
         { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
 
     // ---- Determine effective plan (Pro-only AI narrative) ----
-    const { data: quotaRows } = await supabaseAuth.rpc("get_quota_status", {
-      p_user_id: userId,
-    });
-    const quotaRow = Array.isArray(quotaRows) ? quotaRows[0] : quotaRows;
     const isPro = quotaRow?.plan === "pro";
 
     const { username } = await req.json();

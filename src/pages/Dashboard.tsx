@@ -36,6 +36,7 @@ import {
 } from "@/services/devdossier";
 import { formatNumber } from "@/utils/format";
 import { useAuth } from "@/contexts/AuthContext";
+import { useQuotaClock } from "@/hooks/useQuotaClock";
 
 interface DossierRow {
   log_id: string;
@@ -52,6 +53,7 @@ interface AccountSettings {
 
 const Dashboard = () => {
   const { user, quota, isPro, refreshQuota } = useAuth();
+  const resetLabel = useQuotaClock(refreshQuota, quota?.resets_at);
   const [rows, setRows] = useState<DossierRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
@@ -317,7 +319,10 @@ const Dashboard = () => {
                   <span className="text-muted-foreground text-xl">/{dailyLimit}</span>
                 </div>
                 <div className="mt-1 text-xs text-muted-foreground">
-                  Generated today
+                  Generated in the last 24 hours
+                </div>
+                <div className="mt-1 text-xs text-muted-foreground" aria-live="polite">
+                  {resetLabel ?? "All 3 generations available"}
                 </div>
                 <Progress
                   value={dailyLimit > 0 ? (used / dailyLimit) * 100 : 0}

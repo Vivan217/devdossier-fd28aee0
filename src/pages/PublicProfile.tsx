@@ -14,6 +14,7 @@ import {
   userOwnsProfile,
   setFeaturedRepos,
   getFeaturedRepos,
+  profileHidesBranding,
   type FeaturedRepo,
   type Profile,
   type ProfileTheme,
@@ -32,6 +33,7 @@ const PublicProfile = () => {
   const [theme, setTheme] = useState<ProfileTheme>("default");
   const [isOwner, setIsOwner] = useState(false);
   const [featured, setFeatured] = useState<FeaturedRepo[]>([]);
+  const [hideBranding, setHideBranding] = useState(false);
   const { isPro, user } = useAuth();
 
   useEffect(() => {
@@ -39,12 +41,18 @@ const PublicProfile = () => {
     let cancelled = false;
     (async () => {
       setLoading(true);
+      setNotFound(false);
+      setProfile(null);
+      setHideBranding(false);
       try {
         const p = await getProfile(username);
         if (cancelled) return;
         if (!p) {
           setNotFound(true);
         } else {
+          const hidesBranding = await profileHidesBranding(username);
+          if (cancelled) return;
+          setHideBranding(hidesBranding);
           // bump view count and reflect locally
           const newCount = await incrementViews(username);
           setProfile({ ...p, view_count: newCount ?? p.view_count + 1 });
@@ -239,6 +247,14 @@ const PublicProfile = () => {
                 </Link>
               </div>
               <UpgradeDialog open={upgradeOpen} onOpenChange={setUpgradeOpen} />
+              {!hideBranding && (
+                <div className="mt-10 flex justify-center">
+                  <Link to="/" className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-md border border-border/50 bg-card/30 px-3 py-2 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground">
+                    <span>Made with DevDossier</span>
+                    <span className="text-primary">Generate yours free</span>
+                  </Link>
+                </div>
+              )}
             </>
           )}
         </div>
