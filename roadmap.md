@@ -15,3 +15,10 @@ Database definitions, migrations, and generated types remain unchanged.
 - [x] Test server boundaries and badge rules, verify the signed-in flow, and commit only this request.
 
 Earlier payment-removal tasks are outside this request and remain untouched.
+
+# Sharing, AI narrative, and regional pricing
+
+- [ ] Copy direct public profile URLs from every share-copy action, not the redirect HTML endpoint.
+- [ ] Generate and display AI narratives for every plan without changing quota checks.
+- [ ] Add shared INR/USD pricing config, timezone default, manual toggle, landing pricing, and upgrade dialog prices.
+- [ ] Test direct share URLs and both regional price mappings; verify preview output and commit changes.

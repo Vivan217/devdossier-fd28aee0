@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
-import { Eye, GitFork, MapPin, Star, Users, ExternalLink, Sparkles, Lock, Pin, PinOff } from "lucide-react";
+import { Eye, GitFork, MapPin, Star, Users, ExternalLink, Sparkles, Pin, PinOff } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -157,32 +157,6 @@ export function ProfileCard({
           <p className="mt-2 text-foreground leading-relaxed">{profile.ai_summary}</p>
         </div>
       )}
-      {!profile.ai_summary && !isPro && (
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={onUpgrade}
-                className="relative mt-8 w-full text-left rounded-xl border border-dashed border-primary/30 bg-primary/5 p-5 hover:border-primary/60 hover:bg-primary/10 transition-all group"
-              >
-                <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-primary font-semibold">
-                  <Lock className="h-3.5 w-3.5" /> AI Narrative · Pro
-                </div>
-                <p className="mt-2 text-muted-foreground leading-relaxed">
-                  Unlock an AI-written, recruiter-friendly narrative that summarizes this
-                  developer's GitHub story in 2–3 polished sentences.
-                </p>
-                <span className="mt-3 inline-flex items-center gap-1 text-xs text-primary group-hover:underline">
-                  Get Pro to enable →
-                </span>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>AI narratives are a Pro feature</TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
-      )}
-
       {/* Languages */}
       {langs.length > 0 && (
         <div className="relative mt-8">

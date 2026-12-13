@@ -3,6 +3,10 @@ import type { Tables } from "@/integrations/supabase/types";
 
 export type Profile = Tables<"profiles">;
 
+export function getPublicProfileUrl(username: string): string {
+  return `https://devdossier.lovable.app/profile/${encodeURIComponent(username)}`;
+}
+
 export interface QuotaStatus {
   plan: "free" | "pro";
   used_today: number;

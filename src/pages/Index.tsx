@@ -6,10 +6,21 @@ import { Input } from "@/components/ui/input";
 import { Navbar } from "@/components/devdossier/Navbar";
 import { Footer } from "@/components/devdossier/Footer";
 import { Seo } from "@/components/devdossier/Seo";
+import { UpgradeDialog } from "@/components/devdossier/UpgradeDialog";
+import { CurrencyToggle } from "@/components/devdossier/CurrencyToggle";
+import {
+  detectPricingCurrency,
+  formatPlanPrice,
+  type PricingCurrency,
+  type PricingPeriod,
+} from "@/config/pricing";
 
 const Index = () => {
   const navigate = useNavigate();
   const [u, setU] = useState("");
+  const [currency, setCurrency] = useState<PricingCurrency>(() => detectPricingCurrency());
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [selectedPeriod, setSelectedPeriod] = useState<PricingPeriod>("annual");
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -136,6 +147,38 @@ const Index = () => {
           </div>
         </section>
 
+        {/* Pricing */}
+        <section id="pricing" className="container mx-auto py-20">
+          <div className="mb-10 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="text-3xl md:text-4xl font-bold tracking-tight">Pro pricing</h2>
+              <p className="mt-3 text-muted-foreground">Choose monthly or annual access.</p>
+            </div>
+            <CurrencyToggle value={currency} onChange={setCurrency} />
+          </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            {(["monthly", "annual"] as PricingPeriod[]).map((period) => (
+              <div key={period} className="rounded-lg border border-border bg-card/60 p-6">
+                <h3 className="text-lg font-semibold capitalize">{period}</h3>
+                <p className="mt-3 text-3xl font-bold">{formatPlanPrice(currency, period)}</p>
+                <p className="text-sm text-muted-foreground">
+                  {period === "monthly" ? "per month" : "per year"}
+                </p>
+                <Button
+                  className="mt-6 w-full"
+                  onClick={() => {
+                    setSelectedPeriod(period);
+                    setUpgradeOpen(true);
+                  }}
+                  variant="outline"
+                >
+                  Choose {period} plan
+                </Button>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* CTA */}
         <section className="container mx-auto py-20">
           <div className="relative overflow-hidden rounded-3xl border border-primary/30 bg-gradient-card p-10 md:p-16 text-center shadow-elevated">
@@ -159,6 +202,11 @@ const Index = () => {
         </section>
       </main>
       <Footer />
+      <UpgradeDialog
+        defaultPeriod={selectedPeriod}
+        open={upgradeOpen}
+        onOpenChange={setUpgradeOpen}
+      />
     </div>
   );
 };

@@ -11,6 +11,7 @@ import { ProfileCard } from "@/components/devdossier/ProfileCard";
 import { UpgradeDialog } from "@/components/devdossier/UpgradeDialog";
 import {
   generateProfile,
+  getPublicProfileUrl,
   type Profile,
   type ProfileTheme,
   setProfileTheme,
@@ -133,10 +134,9 @@ const Generate = () => {
 
   const copyShare = async () => {
     if (!profile) return;
-    const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID as string;
-    const url = `https://${projectId}.supabase.co/functions/v1/profile-og?u=${encodeURIComponent(profile.github_username)}`;
+    const url = getPublicProfileUrl(profile.github_username);
     await navigator.clipboard.writeText(url);
-    toast.success("Share link copied", { description: "Rich preview enabled." });
+    toast.success("Share link copied", { description: url });
   };
 
   if (authLoading) {

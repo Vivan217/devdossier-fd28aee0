@@ -10,25 +10,31 @@ import {
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { CurrencyToggle } from "@/components/devdossier/CurrencyToggle";
+import {
+  detectPricingCurrency,
+  formatPlanPrice,
+  type PricingCurrency,
+  type PricingPeriod,
+} from "@/config/pricing";
 
-type Period = "monthly" | "annual";
+type Period = PricingPeriod;
 
 interface UpgradeDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onUpgraded?: () => void;
+  defaultPeriod?: Period;
 }
 
-const PLANS: Record<Period, { label: string; price: string; sub: string; bullet: string }> = {
+const PLANS: Record<Period, { label: string; sub: string; bullet: string }> = {
   monthly: {
     label: "Monthly",
-    price: "₹99",
     sub: "per month",
     bullet: "Cancel anytime",
   },
   annual: {
     label: "Annual",
-    price: "₹799",
     sub: "per year",
     bullet: "Save ~33% vs monthly",
   },
@@ -45,9 +51,15 @@ export function UpgradeDialog({
   open,
   onOpenChange,
   onUpgraded,
+  defaultPeriod = "annual",
 }: UpgradeDialogProps) {
-  const [period, setPeriod] = useState<Period>("annual");
+  const [period, setPeriod] = useState<Period>(defaultPeriod);
+  const [currency, setCurrency] = useState<PricingCurrency>(() => detectPricingCurrency());
   const { isPro } = useAuth();
+
+  useEffect(() => {
+    if (open) setPeriod(defaultPeriod);
+  }, [open, defaultPeriod]);
 
   useEffect(() => {
     if (!open || !isPro) return;
@@ -73,6 +85,11 @@ export function UpgradeDialog({
           </DialogDescription>
         </DialogHeader>
 
+        <div className="mt-2 flex items-center justify-between gap-3">
+          <span className="text-sm text-muted-foreground">Pricing currency</span>
+          <CurrencyToggle value={currency} onChange={setCurrency} />
+        </div>
+
         <div className="grid grid-cols-2 gap-3 mt-2">
           {(Object.keys(PLANS) as Period[]).map((p) => {
             const plan = PLANS[p];
@@ -93,7 +110,7 @@ export function UpgradeDialog({
                 <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
                   {plan.label}
                 </div>
-                <div className="mt-1 text-2xl font-bold">{plan.price}</div>
+                <div className="mt-1 text-2xl font-bold">{formatPlanPrice(currency, p)}</div>
                 <div className="text-xs text-muted-foreground">{plan.sub}</div>
                 <div className="mt-2 text-xs text-primary">{plan.bullet}</div>
               </Button>
@@ -115,7 +132,7 @@ export function UpgradeDialog({
           size="lg"
           className="mt-4 bg-gradient-primary text-primary-foreground shadow-glow"
         >
-          Pay {PLANS[period].price} · {PLANS[period].label}
+          Pay {formatPlanPrice(currency, period)} · {PLANS[period].label}
         </Button>
       </DialogContent>
     </Dialog>

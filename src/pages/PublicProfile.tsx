@@ -9,6 +9,7 @@ import { Seo } from "@/components/devdossier/Seo";
 import { ProfileCard } from "@/components/devdossier/ProfileCard";
 import {
   getProfile,
+  getPublicProfileUrl,
   incrementViews,
   setProfileTheme,
   userOwnsProfile,
@@ -114,12 +115,9 @@ const PublicProfile = () => {
   };
 
   const copyShare = async () => {
-    const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID as string;
-    const shareUrl = `https://${projectId}.supabase.co/functions/v1/profile-og?u=${encodeURIComponent(username ?? "")}`;
+    const shareUrl = getPublicProfileUrl(username ?? "");
     await navigator.clipboard.writeText(shareUrl);
-    toast.success("Share link copied", {
-      description: "Includes a rich social preview.",
-    });
+    toast.success("Share link copied", { description: shareUrl });
   };
 
   const downloadPdf = async () => {

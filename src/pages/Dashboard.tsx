@@ -32,6 +32,7 @@ import { supabase } from "@/integrations/supabase/client";
 import {
   generateProfile,
   getProfile,
+  getPublicProfileUrl,
   type Profile,
 } from "@/services/devdossier";
 import { formatNumber } from "@/utils/format";
@@ -143,8 +144,9 @@ const Dashboard = () => {
   const publicUrl = (u: string) => `${window.location.origin}/profile/${u}`;
 
   const handleCopy = async (u: string) => {
-    await navigator.clipboard.writeText(publicUrl(u));
-    toast.success("Link copied", { description: publicUrl(u) });
+    const shareUrl = getPublicProfileUrl(u);
+    await navigator.clipboard.writeText(shareUrl);
+    toast.success("Link copied", { description: shareUrl });
   };
 
   const handleRegenerate = async (u: string) => {
